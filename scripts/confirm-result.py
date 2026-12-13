@@ -22,14 +22,14 @@ def main():
         "time": datetime.now(UTC).isoformat(),
         "usb_disconnected": ask("已拔掉 iPhone 的 USB 数据线"),
         "real_location_restored": ask("手机地图点击当前位置后，蓝点已回到你真正所在的位置"),
-        "hypertension_notifications_enabled": ask("健康 App 的高血压通知页面仍显示已开启"),
+        "health_app_settings_confirmed": ask("健康 App 设置仍符合预期"),
     }
     runtime.mkdir(mode=0o700, exist_ok=True)
     (runtime / "verification.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
-    if all(result[k] for k in ("usb_disconnected", "real_location_restored", "hypertension_notifications_enabled")):
+    if all(result[k] for k in ("usb_disconnected", "real_location_restored", "health_app_settings_confirmed")):
         print("已记录你在手机上确认的三项结果；这是人工观察记录。")
     else:
-        print("有项目尚未确认；保留为未完成，不会标记开通成功。")
+        print("有项目尚未确认；保留为未完成，不会标记定位实验完成。")
 
 
 if __name__ == "__main__":

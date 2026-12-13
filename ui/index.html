@@ -33,15 +33,15 @@
     <h2>需要在 iPhone 上点的几步</h2>
     <div class="step"><b>1. 看地图蓝点</b>开始定位后，打开 iPhone 的“地图”，点击当前位置。确认蓝点与配置中的实验坐标一致；收到消息的提示还不能替代地图检查。</div>
     <div class="step"><b>2. 蓝点没变化时</b>保持定位运行，打开“设置 → 隐私与安全性 → 定位服务”，关闭 10 秒再开启。回到地图，再点一次当前位置。</div>
-    <div class="step"><b>3. 开启高血压通知</b>打开“健康 → 右上角头像 → 健康检查清单 → 高血压通知”，按真实健康情况完成设置。若入口或页面报错，检查页面提示。</div>
-    <div class="step"><b>4. 停止并恢复</b>点上面的“停止定位”，等提示发送进程结束，再拔掉 USB。回到地图点击当前位置，确认蓝点回到真实位置，然后再次检查健康里的通知开关。</div>
+    <div class="step"><b>3. 检查健康 App 设置</b>打开 iPhone 的“健康”App，查看需要检查的设置并按实际情况操作。相关功能的可用性以设备和页面提示为准。</div>
+    <div class="step"><b>4. 停止并恢复</b>点上面的“停止定位”，等提示发送进程结束，再拔掉 USB。回到地图点击当前位置，确认蓝点回到真实位置，然后再次确认健康 App 设置。</div>
   </section>
   <section class="card">
     <h2>④ 在手机上检查后，确认结果</h2>
-    <p class="muted">下面记录的是你实际看到的结果。程序不会自动判断手机位置或健康开关。</p>
+    <p class="muted">下面记录的是你实际看到的结果。程序不会自动判断手机位置或健康 App 设置。</p>
     <label><input type="checkbox" id="usb">我已经拔掉 iPhone 的 USB 数据线</label>
     <label><input type="checkbox" id="real">地图蓝点已经回到我真正所在的位置</label>
-    <label><input type="checkbox" id="health">健康 App 的高血压通知仍显示已开启</label>
+    <label><input type="checkbox" id="health">健康 App 设置仍符合预期</label>
     <button id="confirm" class="primary" onclick="confirmResult()">确认并保存结果</button>
     <p id="verification" class="muted"></p>
   </section>
@@ -60,7 +60,7 @@ const token='__WATCHOPEN_TOKEN__';
 async function api(path,data){const r=await fetch('/api/'+path,{method:data?'POST':'GET',headers:{'X-WatchOpen-Token':token,...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined});const v=await r.json();if(!r.ok)throw Error(v.error||'操作失败');return v;}
 async function action(name){try{const v=await api(name,{});document.getElementById('notice').textContent=v.message||'';if(name==='start')for(const id of ['usb','real','health'])document.getElementById(id).checked=false;if(name==='shutdown'&&v.closed){document.getElementById('status').textContent='面板已关闭';clearInterval(timer);}else await refresh();}catch(e){document.getElementById('notice').textContent=e.message;}}
 async function importIdentity(){try{const cert=document.getElementById('certificate').files[0],key=document.getElementById('privatekey').files[0];if(!cert||!key)throw Error('请选择证书和私钥两个文件。');if(cert.size>16384||key.size>16384)throw Error('每个身份文件不能超过 16 KiB。');const encode=async f=>btoa(String.fromCharCode(...new Uint8Array(await f.arrayBuffer())));const v=await api('identity',{certificate:await encode(cert),private_key:await encode(key)});document.getElementById('identitynotice').textContent=v.message;document.getElementById('certificate').value='';document.getElementById('privatekey').value='';await refresh();}catch(e){document.getElementById('identitynotice').textContent=e.message;}}
-async function confirmResult(){await actionConfirm({usb_disconnected:document.getElementById('usb').checked,real_location_restored:document.getElementById('real').checked,hypertension_notifications_enabled:document.getElementById('health').checked});}
+async function confirmResult(){await actionConfirm({usb_disconnected:document.getElementById('usb').checked,real_location_restored:document.getElementById('real').checked,health_app_settings_confirmed:document.getElementById('health').checked});}
 async function actionConfirm(value){try{const r=await api('confirm',value);document.getElementById('verification').textContent=r.message;await refresh();}catch(e){document.getElementById('verification').textContent=e.message;}}
 async function refresh(){try{const s=await api('status');document.getElementById('status').textContent=s.status;document.getElementById('next').textContent=s.next;document.getElementById('logs').textContent=s.logs.join('\n')||'尚未开始。';document.getElementById('probe').disabled=s.busy;document.getElementById('start').disabled=s.busy||!s.usb_checked||!s.identity_ready;document.getElementById('importidentity').disabled=s.busy||s.identity_ready;if(s.identity_ready)document.getElementById('identitynotice').textContent='本机已保存身份文件；设备是否接受仍需认证确认。';document.getElementById('stop').disabled=!s.sender_running;document.getElementById('confirm').disabled=s.busy||s.sender_running;if(s.verification_complete)document.getElementById('verification').textContent='已保存你在手机上确认的结果。';}catch(e){document.getElementById('status').textContent='面板连接已结束';}}
 const timer=setInterval(refresh,1000);refresh();

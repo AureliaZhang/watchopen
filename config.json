@@ -3,5 +3,5 @@
   "longitude": 114.1694,
   "duration_seconds": 600,
   "interval_seconds": 1,
-  "description": "Stationary WGS-84 location experiment"
+  "description": "定位实验（WGS-84，固定位置）"
 }

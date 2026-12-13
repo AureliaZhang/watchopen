@@ -95,7 +95,7 @@ class DashboardTests(unittest.TestCase):
     def test_confirmation_requires_actual_user_choices(self):
         self.assertEqual(self.request("/api/confirm", "POST", {})[0], 400)
         value = {"usb_disconnected": True, "real_location_restored": True,
-                 "hypertension_notifications_enabled": True}
+                 "health_app_settings_confirmed": True}
         self.assertEqual(self.request("/api/confirm", "POST", value)[0], 200)
         record = json.loads((self.state.runtime / "verification.json").read_text())
         self.assertEqual(record["source"], "user_observation")

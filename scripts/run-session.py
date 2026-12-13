@@ -227,7 +227,7 @@ def main():
                 "sender_running": bool(process is not None and process.poll() is None),
                 "phone_location_verified": False,
                 "real_location_restored": False,
-                "hypertension_notifications_verified": False,
+                "health_app_settings_verified": False,
                 "exit_code": status,
                 "verification_source": "not_yet_observed_on_phone",
             })
@@ -237,7 +237,7 @@ def main():
             signal.signal(signal.SIGTERM, previous_term)
             lock_file.close()
     print("发送进程已结束。请拔掉 USB，回到手机地图确认真实位置。", flush=True)
-    print("然后在健康 App 确认高血压通知仍开启，再运行 05-确认恢复.command。", flush=True)
+    print("然后确认健康 App 设置仍符合预期，再运行 05-确认恢复.command。", flush=True)
     return 1 if state["error"] else max(0, status)
 
 

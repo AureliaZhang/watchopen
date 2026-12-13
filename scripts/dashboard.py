@@ -45,7 +45,7 @@ class State:
         with self.lock:
             record = self.read_record("verification.json")
             complete = all(record.get(key) is True for key in (
-                "usb_disconnected", "real_location_restored", "hypertension_notifications_enabled",
+                "usb_disconnected", "real_location_restored", "health_app_settings_confirmed",
             ))
             return {
                 "status": self.status, "next": self.next, "busy": self.running(),
@@ -116,7 +116,7 @@ class State:
                     self.next = "先在手机地图看一下真实位置，再点击“开始定位实验”。" if code == 0 else "确认数据线、解锁和“信任”，再检查错误进度。"
                 elif code == 0:
                     self.status = "定位发送已停止"
-                    self.next = "拔掉 USB，在手机地图确认真实位置恢复，再检查高血压通知仍开启。"
+                    self.next = "拔掉 USB，在手机地图确认真实位置恢复，再确认健康 App 设置仍符合预期。"
                 else:
                     self.status = "定位会话已停下，需检查错误"
                 self.logs.append("操作结束。")
@@ -145,14 +145,14 @@ class State:
         with self.lock:
             if self.running() or (self.runtime / "session.json").exists():
                 raise ValueError("请先停止定位并等待进程结束。")
-            keys = ("usb_disconnected", "real_location_restored", "hypertension_notifications_enabled")
+            keys = ("usb_disconnected", "real_location_restored", "health_app_settings_confirmed")
             if any(value.get(key) is not True for key in keys):
                 raise ValueError("请在手机上检查三项结果，确认后勾选。")
             result = {key: True for key in keys}
             result.update(source="user_observation", time=datetime.now(UTC).isoformat())
             (self.runtime / "verification.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
             self.status = "已保存你确认的结果"
-            return {"message": "已记录：USB 已断开、真实位置已恢复、高血压通知仍开启。来源为你的手机观察。"}
+            return {"message": "已记录：USB 已断开、真实位置已恢复、健康 App 设置已确认符合预期。来源为你的手机观察。"}
 
     def close_job(self):
         with self.lock:
