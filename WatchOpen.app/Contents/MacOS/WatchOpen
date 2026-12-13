@@ -1,0 +1,6 @@
+#!/bin/bash
+# Copyright (C) 2026 AureliaZhang and WatchOpen contributors
+# SPDX-License-Identifier: GPL-3.0-only
+set -euo pipefail
+WATCHOPEN_ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+exec /usr/bin/open -a Terminal "$WATCHOPEN_ROOT/打开WatchOpen.command"

@@ -1,0 +1,22 @@
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  source-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.18"
+      - name: Install locked dependencies
+        run: uv sync --project vendor/accessory-location --locked --python 3.12
+      - name: Test without a real device
+        run: uv run --project vendor/accessory-location --no-sync python -m pytest vendor/accessory-location/tests tests -o asyncio_mode=auto
+      - name: Audit public source
+        run: uv run --project vendor/accessory-location --no-sync python scripts/package-release.py --audit-only

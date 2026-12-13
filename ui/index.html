@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WatchOpen</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#302f35;background:#f7f5f2}*{box-sizing:border-box}body{margin:0}main{max-width:900px;margin:40px auto;padding:0 20px 40px}.brand{font-size:28px;font-weight:750;margin-bottom:8px}.sub{color:#6b6770;line-height:1.7}.card{background:white;border:1px solid #e8e4df;border-radius:18px;padding:24px;margin:22px 0;box-shadow:0 4px 24px #302f3505}h1{font-size:23px;margin:0 0 12px}h2{font-size:18px;margin:0 0 12px}p{line-height:1.7;margin:10px 0}.status{display:inline-block;border-radius:30px;padding:7px 13px;background:#eee9e3;color:#60594f}.buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}button{font:inherit;font-weight:650;background:#eee9e3;border:0;border-radius:12px;padding:14px 16px;cursor:pointer;color:#302f35}button.primary{background:#556b53;color:white}button.stop{background:#f6e2df;color:#913b31}button:disabled{opacity:.42;cursor:wait}.step{padding:12px 0;border-bottom:1px solid #f0ece6}.step:last-child{border:0}.step b{display:block;margin-bottom:6px}.muted{color:#706b72;font-size:14px}label{display:flex;align-items:start;gap:10px;margin:14px 0;line-height:1.6}input[type=file]{width:auto;height:auto}input[type=checkbox]{margin-top:5px;width:18px;height:18px;accent-color:#556b53}pre{font:13px/1.7 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto;background:#f8f6f3;border-radius:12px;padding:16px}#notice{min-height:26px;color:#7b473b}.footer{display:flex;justify-content:space-between;align-items:center;gap:14px}@media(max-width:600px){main{margin-top:24px}.buttons{grid-template-columns:1fr}.card{padding:18px}.footer{display:block}}
+</style>
+<main>
+  <div class="brand">🐾 WatchOpen</div>
+  <div class="sub">Mac 本地 USB 配件定位助手 · GPL-3.0-only</div>
+  <section class="card">
+    <h2>先导入你自己的认证文件</h2>
+    <p class="muted">公开版不附带证书或私钥。请使用自行取得且匹配的文件，所选内容只传给同一台 Mac 的面板。</p>
+    <label>证书 certificate.p7b <input type="file" id="certificate" accept=".p7b"></label>
+    <label>私钥 identity.pk8 <input type="file" id="privatekey" accept=".pk8"></label>
+    <button id="importidentity" onclick="importIdentity()">本地导入身份</button>
+    <p id="identitynotice" class="muted"></p>
+  </section>
+  <section class="card">
+    <h1>按顺序点，我们一步一步来</h1>
+    <span class="status" id="status">正在读取状态…</span>
+    <p id="next">先用 USB 数据线连接 iPhone，解锁手机，在 Finder 和手机上完成“信任”。</p>
+    <div class="buttons">
+      <button id="probe" onclick="action('probe')">① 检查 USB</button>
+      <button id="start" class="primary" onclick="action('start')">② 开始香港定位</button>
+      <button id="stop" class="stop" onclick="action('stop')">③ 停止定位</button>
+    </div>
+    <p class="muted">已选位置：香港。每次最多运行 10 分钟，运行中的定位与认证进程禁止 IP 网络。</p>
+    <div id="notice" role="status" aria-live="polite"></div>
+  </section>
+  <section class="card">
+    <h2>需要在 iPhone 上点的几步</h2>
+    <div class="step"><b>1. 看地图蓝点</b>开始定位后，打开 iPhone 的“地图”，点击当前位置。确认蓝点到了香港；收到消息的提示还不能替代地图检查。</div>
+    <div class="step"><b>2. 蓝点没变化时</b>保持定位运行，打开“设置 → 隐私与安全性 → 定位服务”，关闭 10 秒再开启。回到地图，再点一次当前位置。</div>
+    <div class="step"><b>3. 开启高血压通知</b>打开“健康 → 右上角头像 → 健康检查清单 → 高血压通知”，按真实健康情况完成设置。若入口或页面报错，检查页面提示。</div>
+    <div class="step"><b>4. 停止并恢复</b>点上面的“停止定位”，等提示发送进程结束，再拔掉 USB。回到地图点击当前位置，确认蓝点回到真实位置，然后再次检查健康里的通知开关。</div>
+  </section>
+  <section class="card">
+    <h2>④ 在手机上检查后，确认结果</h2>
+    <p class="muted">下面记录的是你实际看到的结果。程序不会自动判断手机位置或健康开关。</p>
+    <label><input type="checkbox" id="usb">我已经拔掉 iPhone 的 USB 数据线</label>
+    <label><input type="checkbox" id="real">地图蓝点已经回到我真正所在的位置</label>
+    <label><input type="checkbox" id="health">健康 App 的高血压通知仍显示已开启</label>
+    <button id="confirm" class="primary" onclick="confirmResult()">确认并保存结果</button>
+    <p id="verification" class="muted"></p>
+  </section>
+  <section class="card">
+    <h2>运行进度</h2>
+    <pre id="logs">尚未开始。</pre>
+    <div class="footer"><span class="muted">遇到错误会停下。可复制这里的错误文字用于反馈。</span><button onclick="action('shutdown')">关闭面板</button></div>
+  </section>
+  <p class="muted">© 2026 AureliaZhang 与项目贡献者。基于 aur3l14no/accessory-location。
+  本软件不提供保证，可按 GPL-3.0-only 复制、修改和再分发。
+  <a href="/license" target="_blank" rel="noopener">完整许可证</a> ·
+  <a href="/notices" target="_blank" rel="noopener">来源与署名</a></p>
+</main>
+<script>
+const token='__WATCHOPEN_TOKEN__';
+async function api(path,data){const r=await fetch('/api/'+path,{method:data?'POST':'GET',headers:{'X-WatchOpen-Token':token,...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined});const v=await r.json();if(!r.ok)throw Error(v.error||'操作失败');return v;}
+async function action(name){try{const v=await api(name,{});document.getElementById('notice').textContent=v.message||'';if(name==='start')for(const id of ['usb','real','health'])document.getElementById(id).checked=false;if(name==='shutdown'&&v.closed){document.getElementById('status').textContent='面板已关闭';clearInterval(timer);}else await refresh();}catch(e){document.getElementById('notice').textContent=e.message;}}
+async function importIdentity(){try{const cert=document.getElementById('certificate').files[0],key=document.getElementById('privatekey').files[0];if(!cert||!key)throw Error('请选择证书和私钥两个文件。');if(cert.size>16384||key.size>16384)throw Error('每个身份文件不能超过 16 KiB。');const encode=async f=>btoa(String.fromCharCode(...new Uint8Array(await f.arrayBuffer())));const v=await api('identity',{certificate:await encode(cert),private_key:await encode(key)});document.getElementById('identitynotice').textContent=v.message;document.getElementById('certificate').value='';document.getElementById('privatekey').value='';await refresh();}catch(e){document.getElementById('identitynotice').textContent=e.message;}}
+async function confirmResult(){await actionConfirm({usb_disconnected:document.getElementById('usb').checked,real_location_restored:document.getElementById('real').checked,hypertension_notifications_enabled:document.getElementById('health').checked});}
+async function actionConfirm(value){try{const r=await api('confirm',value);document.getElementById('verification').textContent=r.message;await refresh();}catch(e){document.getElementById('verification').textContent=e.message;}}
+async function refresh(){try{const s=await api('status');document.getElementById('status').textContent=s.status;document.getElementById('next').textContent=s.next;document.getElementById('logs').textContent=s.logs.join('\n')||'尚未开始。';document.getElementById('probe').disabled=s.busy;document.getElementById('start').disabled=s.busy||!s.usb_checked||!s.identity_ready;document.getElementById('importidentity').disabled=s.busy||s.identity_ready;if(s.identity_ready)document.getElementById('identitynotice').textContent='本机已保存身份文件；设备是否接受仍需认证确认。';document.getElementById('stop').disabled=!s.sender_running;document.getElementById('confirm').disabled=s.busy||s.sender_running;if(s.verification_complete)document.getElementById('verification').textContent='已保存你在手机上确认的结果。';}catch(e){document.getElementById('status').textContent='面板连接已结束';}}
+const timer=setInterval(refresh,1000);refresh();
+</script>
+</html>
