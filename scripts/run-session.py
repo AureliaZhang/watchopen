@@ -191,7 +191,7 @@ def main():
             "--latitude", str(config["latitude"]), "--longitude", str(config["longitude"]),
             "--duration", str(config["duration_seconds"]), "--interval", str(config["interval_seconds"]),
         ]
-        print(f"准备发送香港定位，最长 {config['duration_seconds']} 秒。", flush=True)
+        print(f"准备开始定位实验，最长 {config['duration_seconds']} 秒。", flush=True)
         print("定位发送与认证进程禁止 IP 网络；手机地图是否移动需实际检查。", flush=True)
         with log_path.open("w") as log:
             def on_event(event):

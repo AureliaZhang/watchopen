@@ -65,7 +65,7 @@ class State:
             return result
 
     def launch(self, action):
-        commands = {"probe": "02-检查USB.command", "start": "03-开始香港定位.command"}
+        commands = {"probe": "02-检查USB.command", "start": "03-开始定位.command"}
         if action not in commands:
             raise ValueError("未知操作。")
         with self.lock:
@@ -81,7 +81,7 @@ class State:
             self.action = action
             self.status = "正在检查 USB" if action == "probe" else "正在连接并认证"
             self.next = "保持 iPhone 解锁，等待检查结果。" if action == "probe" else "打开 iPhone 地图，点击当前位置，观察蓝点。"
-            self.logs.append("开始检查 USB。" if action == "probe" else "开始香港定位会话。")
+            self.logs.append("开始检查 USB。" if action == "probe" else "开始定位实验。")
             self.job = subprocess.Popen(
                 ["/bin/bash", str(self.root / commands[action])], cwd=self.root,
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
@@ -101,8 +101,8 @@ class State:
                     if "认证成功" in line:
                         self.status = "认证通过，等待手机请求定位"
                     elif "已确认收到定位消息" in line:
-                        self.status = "正在发送香港定位"
-                        self.next = "确认手机地图蓝点到了香港，再在健康 App 完成设置。"
+                        self.status = "正在进行定位实验"
+                        self.next = "确认手机地图蓝点与实验坐标一致，再检查需要的功能设置。"
                     elif "发生错误" in line or "失败" in line:
                         self.status = "操作遇到错误，已停下"
                         self.next = "检查下方错误进度，先不要重复启动。"
@@ -113,7 +113,7 @@ class State:
                 if action == "probe":
                     self.usb_checked = code == 0
                     self.status = "USB 检查通过" if code == 0 else "USB 检查失败"
-                    self.next = "先在手机地图看一下真实位置，再点击“开始香港定位”。" if code == 0 else "确认数据线、解锁和“信任”，再检查错误进度。"
+                    self.next = "先在手机地图看一下真实位置，再点击“开始定位实验”。" if code == 0 else "确认数据线、解锁和“信任”，再检查错误进度。"
                 elif code == 0:
                     self.status = "定位发送已停止"
                     self.next = "拔掉 USB，在手机地图确认真实位置恢复，再检查高血压通知仍开启。"

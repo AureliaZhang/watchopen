@@ -23,15 +23,15 @@
     <p id="next">先用 USB 数据线连接 iPhone，解锁手机，在 Finder 和手机上完成“信任”。</p>
     <div class="buttons">
       <button id="probe" onclick="action('probe')">① 检查 USB</button>
-      <button id="start" class="primary" onclick="action('start')">② 开始香港定位</button>
+      <button id="start" class="primary" onclick="action('start')">② 开始定位实验</button>
       <button id="stop" class="stop" onclick="action('stop')">③ 停止定位</button>
     </div>
-    <p class="muted">已选位置：香港。每次最多运行 10 分钟，运行中的定位与认证进程禁止 IP 网络。</p>
+    <p class="muted">默认实验坐标：22.3193, 114.1694（WGS-84）。每次最多运行 10 分钟，运行中的定位与认证进程禁止 IP 网络。</p>
     <div id="notice" role="status" aria-live="polite"></div>
   </section>
   <section class="card">
     <h2>需要在 iPhone 上点的几步</h2>
-    <div class="step"><b>1. 看地图蓝点</b>开始定位后，打开 iPhone 的“地图”，点击当前位置。确认蓝点到了香港；收到消息的提示还不能替代地图检查。</div>
+    <div class="step"><b>1. 看地图蓝点</b>开始定位后，打开 iPhone 的“地图”，点击当前位置。确认蓝点与配置中的实验坐标一致；收到消息的提示还不能替代地图检查。</div>
     <div class="step"><b>2. 蓝点没变化时</b>保持定位运行，打开“设置 → 隐私与安全性 → 定位服务”，关闭 10 秒再开启。回到地图，再点一次当前位置。</div>
     <div class="step"><b>3. 开启高血压通知</b>打开“健康 → 右上角头像 → 健康检查清单 → 高血压通知”，按真实健康情况完成设置。若入口或页面报错，检查页面提示。</div>
     <div class="step"><b>4. 停止并恢复</b>点上面的“停止定位”，等提示发送进程结束，再拔掉 USB。回到地图点击当前位置，确认蓝点回到真实位置，然后再次检查健康里的通知开关。</div>

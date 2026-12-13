@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TOP_FILES = {
     "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "MODIFICATIONS.md", "CONTRIBUTING.md",
     ".gitignore", ".gitattributes", "config.json", "01-准备.command", "02-检查USB.command",
-    "03-开始香港定位.command", "04-停止定位.command", "05-确认恢复.command", "打开WatchOpen.command",
+    "03-开始定位.command", "04-停止定位.command", "05-确认恢复.command", "打开WatchOpen.command",
 }
 TOP_DIRS = {"scripts", "tests", "ui", "vendor", "WatchOpen.app", ".github"}
 IGNORE_PARTS = {".git", "__pycache__", ".pytest_cache", ".ruff_cache", ".venv", ".runtime", "logs"}

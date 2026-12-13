@@ -50,7 +50,7 @@ class DashboardTests(unittest.TestCase):
         status, content = self.request("/")
         self.assertEqual(status, 200)
         self.assertIn("检查 USB".encode(), content)
-        self.assertIn("开始香港定位".encode(), content)
+        self.assertIn("开始定位实验".encode(), content)
         self.assertIn(self.token.encode(), content)
         self.assertNotIn(b"__WATCHOPEN_TOKEN__", content)
 

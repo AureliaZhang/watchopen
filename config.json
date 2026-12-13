@@ -3,5 +3,5 @@
   "longitude": 114.1694,
   "duration_seconds": 600,
   "interval_seconds": 1,
-  "description": "Hong Kong, WGS-84; stationary test location"
+  "description": "Stationary WGS-84 location experiment"
 }
